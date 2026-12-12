@@ -17,6 +17,8 @@ type NewsletterHighlight = {
   title: string;
   content: string;
   link?: string;
+  link_text?: string;
+  link_style?: "link" | "button";
   start_date: string; // YYYY-MM-DD
   end_date: string;   // YYYY-MM-DD
 };
@@ -50,7 +52,8 @@ function generateHighlightsHTML(highlights: NewsletterHighlight[]): string {
         <td style="padding-bottom: 12px;">
           <div style="background-color: #FDE9C8; border: 1px solid #3D3D3D; border-radius: 6px; padding: 16px 20px;">
             <p style="font-size: 16px; font-weight: 600; margin: 0 0 4px 0;">${h.title}</p>
-            <p style="font-size: 15px; margin: 0; line-height: 1.5;">${h.content}${h.link ? ` <a href="${h.link}" style="color: #000; text-decoration: underline;">Learn more →</a>` : ""}</p>
+            <p style="font-size: 15px; margin: 0; line-height: 1.5;">${h.content}${h.link && h.link_style !== "button" ? ` <a href="${h.link}" style="color: #000; text-decoration: underline;">${h.link_text || "Learn more →"}</a>` : ""}</p>${h.link && h.link_style === "button" ? `
+            <a href="${h.link}" style="display: inline-block; margin-top: 12px; padding: 10px 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; font-weight: bold; color: #111827; text-decoration: none; background-color: #ffb200; border-radius: 6px;">${h.link_text || "Learn more →"}</a>` : ""}
           </div>
         </td>
       </tr>`
