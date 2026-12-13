@@ -569,9 +569,22 @@ const sendNewsletter = async (): Promise<void> => {
         html: htmlContent,
       });
 
-      await mailchimp.campaigns.send(campaignResponse.id);
-      
-      console.log("Newsletter sent successfully");
+      // Deliver at Monday 15:00 UTC. GitHub's scheduled runs often start hours
+      // late, so the workflow runs early and Mailchimp handles the exact time.
+      const sendAt = new Date();
+      sendAt.setUTCHours(15, 0, 0, 0);
+      const minLeadMs = 20 * 60 * 1000; // Mailchimp needs the time to be in the future
+
+      if (sendAt.getTime() - Date.now() > minLeadMs) {
+        await mailchimp.campaigns.schedule(campaignResponse.id, {
+          schedule_time: sendAt.toISOString(),
+        });
+        console.log(`Newsletter scheduled for ${sendAt.toISOString()}`);
+      } else {
+
+        await mailchimp.campaigns.send(campaignResponse.id);
+        console.log("Newsletter sent successfully");
+      }
     } else {
       console.log("Not in production environment, skipping email send");
       fs.writeFileSync("./newsletter.html", htmlContent);
